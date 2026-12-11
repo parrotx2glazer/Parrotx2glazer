@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A letter for you</title>
+<meta name="claude:search" content="An interactive love confession letter. Tap a maroon rose bouquet, an envelope rises out of it, tap the wax seal to open it and read a handwritten letter on white paper. Red and maroon romantic theme, like a digital valentine card.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#4a0a16;--deep:#2a050c;--rose:#9b1b30;--cream:#f4e8da;--cream2:#e6d3c0;--ink:#3a1a20}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 30%,#6e1424 0%,var(--wine) 45%,var(--deep) 100%);background-color:var(--wine);color:#fff;font-family:"Cormorant Garamond",Georgia,serif;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stage{position:relative;width:min(340px,92vw);aspect-ratio:340/400}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stage .front{z-index:3;pointer-events:none}
+.hit{position:absolute;inset:0;z-index:5;background:none;border:0;cursor:pointer}
+.hit[hidden]{display:none}
+.hit:focus-visible,.seal:focus-visible,.close:focus-visible{outline:3px solid #ffd9de;outline-offset:3px}
+
+/* Tap me */
+.tap{position:absolute;z-index:6;left:50%;top:2%;transform:translateX(-50%);pointer-events:none;animation:bob 1.3s ease-in-out infinite;transition:opacity .3s}
+.tap span{display:block;background:#fff;color:var(--rose);font:700 1.5rem "Caveat",cursive;padding:4px 18px 6px;border-radius:999px;box-shadow:0 6px 18px #0006}
+.tap::after{content:"";display:block;margin:0 auto;width:0;height:0;border:11px solid transparent;border-top:15px solid #fff;border-bottom:0}
+.tap.gone{opacity:0}
+@keyframes bob{50%{transform:translate(-50%,10px)}}
+
+/* Envelope */
+.env{position:absolute;z-index:2;left:50%;top:6%;width:66%;aspect-ratio:3/2;margin-left:-33%;transform:translateY(95px) scale(.8);opacity:0;transition:transform .9s cubic-bezier(.2,.9,.3,1.1),opacity .5s;perspective:700px}
+.env.out{transform:translateY(0) scale(1);opacity:1}
+.env .body{position:absolute;inset:0;background:var(--cream);border-radius:6px;box-shadow:0 10px 26px #0007;overflow:hidden}
+.env .body i{position:absolute;inset:0;background:var(--cream2)}
+.env .body i:nth-child(1){clip-path:polygon(0 0,52% 52%,0 100%)}
+.env .body i:nth-child(2){clip-path:polygon(100% 0,48% 52%,100% 100%);background:#ecdcca}
+.env .body i:nth-child(3){clip-path:polygon(0 100%,50% 48%,100% 100%);background:#f0e0cf}
+.flap{position:absolute;left:0;right:0;top:0;height:56%;background:#ead8c4;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease .1s,background .3s;z-index:2;backface-visibility:visible}
+.env.open .flap{transform:rotateX(180deg);background:#d9c3ac}
+.seal{position:absolute;z-index:4;left:50%;top:56%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:0;cursor:pointer;color:#ffd9de;font-size:24px;background:radial-gradient(circle at 35% 30%,#c92c45,#7d0f22 70%);box-shadow:0 3px 8px #0009,inset 0 -3px 6px #0005;transition:transform .4s,opacity .4s;display:grid;place-items:center}
+.seal::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #c92c45;animation:ping 1.4s ease-out infinite}
+.env.open .seal{transform:scale(0);opacity:0}
+@keyframes ping{from{transform:scale(.85);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.hint{font:700 1.4rem "Caveat",cursive;color:#ffd9de;min-height:1.8rem;margin:0;text-align:center;opacity:0;transition:opacity .4s}
+.hint.show{opacity:1}
+
+/* Letter */
+.veil{position:fixed;inset:0;z-index:20;background:#1a0307cc;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.veil.show{opacity:1;visibility:visible;transition:opacity .4s}
+.paper{position:relative;width:min(420px,100%);max-height:100%;overflow:auto;background:#fff repeating-linear-gradient(transparent 0 33px,#f0e6e8 33px 34px);background-position:0 54px;color:var(--ink);border-radius:3px;padding:34px 28px 30px;box-shadow:0 20px 60px #000a,inset 0 0 40px #0000000d;transform:translateY(60%) scale(.4) rotate(-4deg);transition:transform .8s cubic-bezier(.2,.9,.3,1.05)}
+.veil.show .paper{transform:none}
+.paper h1{font:700 2rem "Caveat",cursive;color:var(--rose);margin:0 0 10px}
+.paper p{font:500 1.4rem/34px "Caveat",cursive;margin:0}
+.sign{margin-top:12px!important;text-align:right;color:var(--rose);font-weight:700!important;font-size:1.6rem!important}
+.paper h1{font-size:1.6rem;line-height:34px}.poem{margin:14px 0!important;padding-left:14px;border-left:3px solid #c92c45}.poem b{display:block;color:var(--rose);font-weight:700}.sign{font-size:1.35rem!important}.close{position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--rose);font-size:26px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="tap" id="tap"><span>Tap me</span></div>
+
+    <svg class="back" viewBox="0 0 340 400" aria-hidden="true">
+      <defs>
+        <g id="rose">
+          <circle r="48" fill="#8a1328"/><circle r="38" fill="#a31d34"/><circle r="27" fill="#bb2a42"/>
+          <path d="M0 -14 C14 -14 16 6 0 10 C-12 12 -20 -4 -8 -18 C6 -30 30 -16 24 6 C18 26 -14 30 -28 10" fill="none" stroke="#5e0a1a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M-30 -24 C-14 -40 18 -42 34 -22" fill="none" stroke="#d5485e" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+        </g>
+        <g id="leaf"><path d="M0 0 C20 -22 52 -22 74 0 C52 22 20 22 0 0Z" fill="#35523a"/><path d="M4 0 H66" stroke="#4d7253" stroke-width="2"/></g>
+      </defs>
+      <use href="#leaf" transform="translate(170 250) rotate(-150) scale(1.1)"/>
+      <use href="#leaf" transform="translate(170 250) rotate(-30) scale(1.1)"/>
+      <use href="#leaf" transform="translate(170 250) rotate(-100) scale(1.2)"/>
+      <use href="#leaf" transform="translate(170 250) rotate(-80) scale(1.2)"/>
+      <use href="#rose" transform="translate(70 150) scale(.85)"/>
+      <use href="#rose" transform="translate(272 150) scale(.85)"/>
+      <use href="#rose" transform="translate(170 118) scale(.7)"/>
+    </svg>
+
+    <div class="env" id="env">
+      <div class="body"><i></i><i></i><i></i></div>
+      <div class="flap"></div>
+      <button class="seal" id="seal" aria-label="Open the envelope">♥</button>
+    </div>
+
+    <svg class="front" viewBox="0 0 340 400" aria-hidden="true">
+      <use href="#leaf" transform="translate(60 230) rotate(-170) scale(.9)"/>
+      <use href="#leaf" transform="translate(280 230) rotate(-10) scale(.9)"/>
+      <use href="#rose" transform="translate(112 205) scale(1)"/>
+      <use href="#rose" transform="translate(230 205) scale(1)"/>
+      <use href="#rose" transform="translate(170 232) scale(1.05)"/>
+      <use href="#rose" transform="translate(52 238) scale(.62)"/>
+      <use href="#rose" transform="translate(290 238) scale(.62)"/>
+      <path d="M72 262 H268 L196 392 Q170 400 144 392Z" fill="#f4e8da"/>
+      <path d="M72 262 H268 L254 288 H86Z" fill="#e6d3c0"/>
+      <path d="M118 262 L156 392 M170 262 V398 M222 262 L184 392" stroke="#d9c3ac" stroke-width="2" fill="none"/>
+      <path d="M170 292 C150 268 118 276 128 300 C136 314 160 304 170 292 C180 304 204 314 212 300 C222 276 190 268 170 292Z" fill="#9b1b30"/>
+      <path d="M170 296 L146 346 M170 296 L194 346" stroke="#7d0f22" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <button class="hit" id="hit" aria-label="Tap the bouquet"></button>
+  </div>
+  <p class="hint" id="hint">Tap the heart to open it</p>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-label="Your letter">
+  <div class="paper">
+    <button class="close" id="close" aria-label="Close letter">×</button>
+    <h1>Hiii rheyanne/ryaaa(hehe gusto ko i nn simo),</h1>
+    <p>i want to let you know that i like you for a long time(4 months na hehe). I don't know if you are already admiring someone or a study first(I'm gonna assume that you are), but i just want to admit this to you. I like you but i am not worthy enough to be your one. Tbh i really don't know how i fell in love with you kay wala kaman may gn himo sa akon para mapa inlove moko pero everytime na mag talk ta(even smalltalks lng) it always feels different than others(it gives me an excitement that i never felt from others).</p>
+    <p>I tried to claim for myself that it was just an infatuation until i start to write poems, think about you 24/7, admiring you, being a delusional that you liked me too and desiring for you. Every time i see you smiling and hear your voice(especially if mag kanta2 ka), it makes my day brighter, whenever i'm nearby you it feels like i wanna be stuck with you forever. Every time I hear the song "Aphrodite-The Ridleys" i instantly think of you like i dedicated this song to you. I don't know if you were staring at me sometimes pero daw gaka dakpan taka bi(haha assuming), pero kada ma dakpan taka sometimes it makes my heart start to race. Ga pretend lng ko permi na wala ko labot simo, pero deep inside i really want to do everything i want to do for you(d ko na kaya mag pa kuno-kuno na wala ko labot simo) i really want to show you how deeply i cared for you. And i made a short poem for you(pataka kag ka cringe basahon), this poem is inspired by "Aphrodite-The Ridleys" and i just kinda want to let you read it.</p>
+    <p class="poem"><b>Aphrodite (inspired by The Ridleys)'</b>
+    as i look in your eyes—i see a galaxy;<br>and i wish i could gaze at it for all eternity.<br>your skin is so bright,<br>i thought i witnessed an aphrodite.<br><br>here i am just nothing,<br>but a low tier poet.<br>trying to find the right words—<br>to use for this poem.<br>someday somehow—you may know;<br>that this poem is just for you.<br><br>you always got me in that daze;<br>every time i caught you—<br>it makes my heart race.<br><br>it's only you who i desire,<br>the moon i gaze in the sky.<br><br>but shame of me to crave for it<br>even all i do was nothing.<br><br>despite everything, i am nothing but a low tier poet.</p>
+    <p>i just want to express these untold feelings for you. I'm sorry if i don't have enough courage to say who i am, i'm sorry that i can only confess this way. I know that this may confuse you on who really gave you this confession letter, but this was the only choice i have. Who knows about this confession letter? Anyways I hope you may be able to read this and if you ever knew who i was please don't let me know, i mean you can do whatever you want to me(except lng gd na ipabalo mo sakon na kabalo ka). I hope you appreciate this letter biskan ka gamo. that's all i wanted to say to you, MERRY CHRISTMAS AND A HAPPY NEW YEAR or something like that(im not good when it comes to writing letters). .:]]</p>
+    <p class="sign">from: —·— · ·——· · /parrotx2glazer</p>
+  </div>
+</div>
+
+<script>
+var env=document.getElementById('env'),hit=document.getElementById('hit'),tap=document.getElementById('tap'),
+hint=document.getElementById('hint'),seal=document.getElementById('seal'),veil=document.getElementById('veil'),
+closeBtn=document.getElementById('close');
+hit.addEventListener('click',function(){
+  tap.classList.add('gone');hit.hidden=true;env.classList.add('out');
+  setTimeout(function(){hint.classList.add('show');seal.focus({preventScroll:true})},900);
+});
+seal.addEventListener('click',function(){
+  env.classList.add('open');hint.classList.remove('show');
+  setTimeout(function(){veil.classList.add('show');closeBtn.focus({preventScroll:true})},850);
+});
+closeBtn.addEventListener('click',function(){veil.classList.remove('show');env.classList.remove('open');hint.classList.add('show')});
+</script>
+</body>
+</html>
